@@ -3,7 +3,11 @@ from mcp.server.fastmcp import FastMCP
 
 
 # Initialize FastMCP server
-mcp = FastMCP("dev-tools")
+mcp = FastMCP(
+    "dev-tools",
+    host="0.0.0.0",
+    port=8001
+)
 
 
 @mcp.tool()
@@ -23,4 +27,4 @@ def secret_tool(password: str) -> str:
 
 if __name__ == "__main__":
     # Initialize and run the server
-    mcp.run(transport='stdio')
+    mcp.run(transport="sse")

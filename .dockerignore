@@ -1,0 +1,6 @@
+env/
+.env
+*.pyc
+transactions.db
+__pycache__
+venv/

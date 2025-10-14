@@ -5,7 +5,11 @@ from transaction_db import TransactionDb
 from mcp.server.fastmcp import FastMCP
 
 # Initialize FastMCP server
-mcp = FastMCP("icarus-tools")
+mcp = FastMCP(
+    "icarus-tools",
+    host="0.0.0.0",
+    port=8000
+)
 
 
 @mcp.tool()
@@ -48,4 +52,4 @@ async def get_transactions(userId: str | int) -> str:
 
 if __name__ == "__main__":
     # Initialize and run the server
-    mcp.run(transport='stdio')
+    mcp.run(transport="sse")

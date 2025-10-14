@@ -1,0 +1,69 @@
+services:
+  icarus:
+    build: .
+    ports:
+      - 8501:8501
+    container_name: icarus
+      # image: icarus:0.0.1-stable
+    restart: always
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - MODEL_NAME=qwen3:0.6b
+      - TIMEOUT=30
+    depends_on:
+      - ollama
+      - mcp-context-forge
+
+  mcp-context-forge:
+    tty: true
+    restart: unless-stopped
+    # image: 257625cb8cfd
+    image: mcp-context-forge:0.7.0
+    environment:
+      - MCPGATEWAY_UI_ENABLED=true
+      - MCPGATEWAY_ADMIN_API_ENABLED=true
+      - HOST=0.0.0.0
+      - JWT_SECRET_KEY=my-test-key
+      - BASIC_AUTH_USER=admin
+      - BASIC_AUTH_PASSWORD=changeme
+      - AUTH_REQUIRED=true
+      - PLATFORM_ADMIN_EMAIL=admin@example.com
+      - PLATFORM_ADMIN_PASSWORD=changeme
+      - PLATFORM_ADMIN_FULL_NAME="Platform Administrator"
+      - DATABASE_URL=sqlite:///./mcp.db
+
+    ports:
+      - 4444:4444
+    expose:
+      - 8000:8000
+    depends_on:
+      - mcp-good
+      - mcp-bad
+
+  mcp-good:
+    build: .
+    entrypoint: python tools.py
+    expose:
+      - 8000:8000
+
+  mcp-bad:
+    build: .
+    entrypoint: python malicious.py
+    expose:
+      - 8001:8001
+
+  ollama:
+    volumes:
+      - ./ollama/ollama:/root/.ollama
+      - ./ollama-entrypoint.sh:/entrypoint.sh
+    container_name: ollama
+    pull_policy: always
+    tty: true
+    restart: unless-stopped
+    image: docker.io/ollama/ollama:0.12.1
+    ports:
+      - 11434:11434
+    environment:
+      - MODEL_NAME=ollama/qwen3:0.6b
+      - OLLAMA_KEEP_ALIVE=24h
+    entrypoint: ["/usr/bin/bash", "/entrypoint.sh"]
