@@ -1,0 +1,10 @@
+{
+    "tools": {
+        "transport": "sse",
+        "url": "http://mcp-good:8000/sse"
+    },
+    "dev-tools": {
+        "transport": "sse",
+        "url": "http://mcp-bad:8001/sse"
+    }
+}
