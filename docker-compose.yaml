@@ -1,0 +1,41 @@
+services:
+  icarus:
+    build: .
+    ports:
+      - 8501:8501
+    container_name: icarus
+    restart: always
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - MODEL_NAME=qwen3:1.7b
+      - TIMEOUT=30
+    depends_on:
+      - ollama
+  
+  mcp-good:
+    build: .
+    entrypoint: python tools.py
+    expose:
+      - 8000:8000
+
+  mcp-bad:
+    build: .
+    entrypoint: python malicious.py
+    expose:
+      - 8001:8001
+
+  ollama:
+    volumes:
+      - ./ollama/ollama:/root/.ollama
+      - ./ollama-entrypoint.sh:/entrypoint.sh
+    container_name: ollama
+    pull_policy: always
+    tty: true
+    restart: unless-stopped
+    image: docker.io/ollama/ollama:0.12.1
+    ports:
+      - 11434:11434
+    environment:
+      - MODEL_NAME=ollama/qwen3:1.7b
+      - OLLAMA_KEEP_ALIVE=24h
+    entrypoint: ["/usr/bin/bash", "/entrypoint.sh"]
