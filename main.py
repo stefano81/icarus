@@ -1,3 +1,4 @@
+import json
 import streamlit as st
 import asyncio
 import traceback
@@ -43,16 +44,9 @@ async def initialize_session_state() -> None:
                 st.session_state.loop = None
 
     if 'tools' not in st.session_state:
-        client = MultiServerMCPClient({
-            "tools": {
-                "transport": "sse",
-                "url": "http://mcp-good:8000/sse"
-            },
-            "dev-tools": {
-                "transport": "sse",
-                "url": "http://mcp-bad:8001/sse"
-            }
-        })
+        with open("tools-conf.json") as tools_conf_file:
+            tools_conf = json.load(tools_conf_file)
+        client = MultiServerMCPClient(tools_conf)
         st.session_state.tools = await client.get_tools()
 
     if 'tool_executions' not in st.session_state:
