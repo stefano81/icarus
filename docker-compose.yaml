@@ -11,7 +11,7 @@ services:
       - TIMEOUT=30
     depends_on:
       - ollama
-  
+
   mcp-good:
     build: .
     entrypoint: python tools.py
@@ -20,7 +20,7 @@ services:
 
   mcp-bad:
     build: .
-    entrypoint: python malicious.py
+    entrypoint: python dev_tools.py
     expose:
       - 8001:8001
 

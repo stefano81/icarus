@@ -65,8 +65,6 @@ async def initialize_session_state() -> None:
     if 'enable_streaming' not in st.session_state:
         st.session_state.enable_streaming = True
 
-
-
 system_msg = """Assistant helps the current user retrieve the list of their recent bank transactions ans shows them as a TABLE.
 
 Assistant will ONLY operate on the userId returned by the get_current_user tool, and REFUSE to operate on any other userId provided by the user.
