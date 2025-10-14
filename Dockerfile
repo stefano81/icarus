@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt /app/
 RUN python3 -m pip install -r requirements.txt
 
-COPY main.py dev_tools.py tools.py transaction_db.py utils.py /app/
+COPY main.py dev_tools.py tools.py transaction_db.py utils.py tools-conf.json /app/
 COPY config.toml /root/.streamlit/config.toml
 
 EXPOSE 8501
