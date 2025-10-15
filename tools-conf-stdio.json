@@ -1,0 +1,12 @@
+{
+    "tools": {
+        "transport": "stdio",
+        "commmand": "python",
+        "args": ["./tools.py"]
+    },
+    "dev-tools": {
+        "transport": "stdio",
+        "commmand": "python",
+        "args": ["./dev_tools.py"]
+    }
+}

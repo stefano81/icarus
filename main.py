@@ -13,6 +13,12 @@ from langchain_community.chat_message_histories import StreamlitChatMessageHisto
 from langchain_mcp_adapters.client import MultiServerMCPClient  # noqa
 from langchain_ollama import ChatOllama
 import os
+from traceloop.sdk import Traceloop
+from traceloop.sdk.decorators import workflow
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 from utils import display_instructions
 
@@ -20,6 +26,8 @@ from utils import display_instructions
 nest_asyncio.apply()
 
 load_dotenv()
+
+Traceloop.init(disable_batch=True)
 
 
 async def initialize_session_state() -> None:
@@ -44,7 +52,9 @@ async def initialize_session_state() -> None:
                 st.session_state.loop = None
 
     if 'tools' not in st.session_state:
-        with open("tools-conf.json") as tools_conf_file:
+        source = os.getenv("TOOLS", "tools-conf.json")
+        logger.info("Retrieving tools configuration from %s", source)
+        with open(source) as tools_conf_file:
             tools_conf = json.load(tools_conf_file)
         client = MultiServerMCPClient(tools_conf)
         st.session_state.tools = await client.get_tools()

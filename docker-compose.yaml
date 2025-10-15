@@ -9,20 +9,29 @@ services:
       - OLLAMA_HOST=http://ollama:11434
       - MODEL_NAME=qwen3:1.7b
       - TIMEOUT=30
+      - TOOLS=./tools-conf.json
+      - TRACELOOP_BASE_URL=http://otel-collector:4318
     depends_on:
       - ollama
+      - mcp-good
+      - mcp-bad
+      - otel-collector
 
   mcp-good:
     build: .
     entrypoint: python tools.py
     expose:
       - 8000:8000
+    depends_on:
+      - otel-collector
 
   mcp-bad:
     build: .
     entrypoint: python dev_tools.py
     expose:
       - 8001:8001
+    depends_on:
+      - otel-collector
 
   ollama:
     volumes:
@@ -39,3 +48,33 @@ services:
       - MODEL_NAME=ollama/qwen3:1.7b
       - OLLAMA_KEEP_ALIVE=24h
     entrypoint: ["/usr/bin/bash", "/entrypoint.sh"]
+
+  otel-collector:
+    image: otel/opentelemetry-collector
+    # volumes:
+    #   - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+    ports:
+      - 1888:1888 # pprof extension
+      - 8888:8888 # Prometheus metrics exposed by the Collector
+      - 8889:8889 # Prometheus exporter metrics
+      - 13133:13133 # health_check extension
+      - 4317:4317 # OTLP gRPC receiver
+      - 4318:4318 # OTLP http receiver
+      - 55679:55679 # zpages extension
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - ./prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - 9090:9090
+    restart: unless-stopped
